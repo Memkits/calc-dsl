@@ -6,6 +6,10 @@ Calc DSL
 
 Demo http://r.tiye.me/mvc-works/calc-dsl .
 
+### 0.51.0：使用者影响
+
+候选 Git 模块 0.1.7 配对正式 Calcit / `@calcit/procs` 0.51.0、Reel 0.11.13、UI 0.16.8、Respo 0.20.2 和 JS FFI 0.2.27。升级需重新安装并生成网页及 CLI；Git 模块和 npm CLI 独立发布。公式、旧存档和 HUD 合同保持。随机函数仍在宿主反射边界检查，启用禁止迁移警告会阻断。
+
 ### 0.47.1：使用者影响
 
 候选 Git 模块 0.1.7 使用正式 Calcit CLI 与 `@calcit/procs` 0.47.1，配套 Reel 0.11.11、UI 0.16.7、Respo 0.20.1、JS FFI 0.2.26 和传递 Router 0.12.19。请重新安装依赖并生成浏览器与 CLI 产物；公式语法、数值规则和旧存档沿用原合同。Git 候选与 npm CLI 独立发布，请在正式 Git tag 发布后升级。

@@ -65,7 +65,9 @@
                       , initial
                     state $ decode-map-as
                       if
-                        or (nil? raw-state) (identical? false raw-state)
+                        or
+                          .none? $ nil->option raw-state
+                          identical? false raw-state
                         , initial raw-state
                       Map Tag calc-dsl.schema/DebuggerField
                   comp-debugger cursor state
@@ -324,7 +326,7 @@
                             raise "|Invalid math function"
                 do (println "|Unknown expression:" expr) 1
           :examples $ []
-          :schema $ quote $ Fn (List Expr) (Map String Number) (-> Number) (:features :io :js-ffi)
+          :schema $ quote $ Fn (List Expr) (Map String Number) (-> Number) (:features :io :js-ffi) (:open :reflect)
         'ffi-log $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn ffi-log (x)
             decode-map-as (js/Math.log x) 'Number
@@ -515,7 +517,7 @@
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state)
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
-            if (nil? build-errors)
+            if (js-nullish? build-errors)
               do (remove-watch! *reel :changes) (clear-cache!)
                 add-watch! *reel :changes $ fn (reel prev) (render-app!)
                 reset! *reel $ reel/refresh updater @*reel schema/store
