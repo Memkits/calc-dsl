@@ -491,7 +491,7 @@
             render-app!
             add-watch! *reel :changes $ fn (r p) (render-app!)
             reel.util/listen-devtools-toggle! |a $ fn () $ dispatch! (schema/Op :reel/toggle)
-            js/window.addEventListener |beforeunload $ fn () $ persist-storage!
+            js/window.addEventListener |beforeunload $ fn (_event) (persist-storage!)
             js/setInterval persist-storage! 60000
             println "|App started."
           :examples $ []
