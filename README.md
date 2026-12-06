@@ -6,9 +6,9 @@ Calc DSL
 
 Demo http://r.tiye.me/mvc-works/calc-dsl .
 
-### 0.60.1：使用者影响
+### 0.61.0：使用者影响
 
-源码构建网页或 CLI 需使用 Calcit / `@calcit/procs` 0.60.1（`0.1.9` 候选），并重新安装依赖。公式、旧存档和 HUD 行为保持；Git 模块与 npm CLI 仍独立发布。已发布的 0.1.8 使用 Calcit 0.58.2。
+源码构建网页或 CLI 需使用 Calcit / `@calcit/procs` 0.61.0（`0.1.10` 候选），并重新安装依赖。公式、旧存档和 HUD 行为保持；Git 模块与 npm CLI 仍独立发布。已发布的 0.1.9 使用 Calcit 0.60.1，0.1.8 使用 Calcit 0.58.2。
 
 ### 0.58.2：使用者影响
 
