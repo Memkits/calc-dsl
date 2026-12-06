@@ -183,9 +183,9 @@
         'detect-cdn? $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn detect-cdn? ()
             cond
-                exists? js/window
+                calcit.js/exists? js/window
                 , false
-              (exists? js/process)
+              (calcit.js/exists? js/process)
                 let
                     raw js/process.env.cdn
                   if (js-present? raw)
