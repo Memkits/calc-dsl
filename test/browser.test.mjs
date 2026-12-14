@@ -11,8 +11,10 @@ import { event__GT_edn } from '../js-out/respo.util.format.mjs';
 const t = c.init_tags(['states', 'debugger', 'data', 'content', 'x', 'result',
   'textarea', 'input', 'button', 'value', 'keycode', 'meta?', 'click', 'keydown']);
 const read = (value, key) => c.option_$o_unwrap(c.get(value, key));
+const tagName = (tag) => typeof tag === 'symbol' ? tag.description.replace(/^:/, '') : (typeof tag === 'string' ? tag : tag.value);
+const toArr = (xs) => c.listToArray(xs);
 const event = (values, eventType) => event__GT_edn({
-  type: eventType.value,
+  type: tagName(eventType),
   target: { value: values.value },
   keyCode: values.keycode,
   metaKey: values['meta?'],
@@ -24,9 +26,7 @@ const elements = (component) => {
     if (d.component_$q_(node)) return visit(c.option_$o_unwrap(d.component_tree(node)));
     if (!d.element_$q_(node)) return;
     result.push(node);
-    const children = d.element_children(node);
-    for (let i = 0; i < c.count(children); i++) {
-      const child = c.option_$o_unwrap(c.nth(children, i));
+    for (const child of toArr(d.element_children(node))) {
       visit(d.child_pair_value(child));
     }
   };
@@ -35,15 +35,13 @@ const elements = (component) => {
 };
 const find = (source, tag) => {
   const element = elements(render(source)).find(node => d.element_name(node) === tag);
-  assert.ok(element, `Missing ${tag.value}`);
+  assert.ok(element, `Missing ${tagName(tag)}`);
   return element;
 };
 const attr = (element, tag) => {
-  const attrs = d.element_attrs(element);
-  for (let i = 0; i < c.count(attrs); i++) {
-    const pair = c.option_$o_unwrap(c.nth(attrs, i));
-    const key = c.option_$o_unwrap(c.nth(pair, 0));
-    if (key === tag || key === tag.value) return c.option_$o_unwrap(c.nth(pair, 1));
+  for (const pair of toArr(d.element_attrs(element))) {
+    const [key, val] = toArr(pair);
+    if (key === tag || key === tagName(tag)) return val;
   }
 };
 const fire = (source, elementTag, eventTag, values) => {
@@ -52,7 +50,7 @@ const fire = (source, elementTag, eventTag, values) => {
   let calls = 0;
   handler(event(values, eventTag), (...args) => {
     assert.equal(args.length, 1, 'Dispatch must receive one Enum');
-    assert.ok(c.enum_$q_(args[0]));
+    assert.ok(c._$n_enum_$o_nth(args[0], 0) != null);
     updated = updater(source, args[0], 'test-op', 0);
     calls++;
   });
@@ -110,7 +108,7 @@ test('input values are validated rather than silently coerced', () => {
 
 test('legacy nil and false debugger states use the original defaults', () => {
   for (const value of [null, false]) {
-    const prior = c.assoc(store, t.states, c._$n__$M_(t.debugger, c._$n__$M_(t.data, value)));
+    const prior = c.assoc_in(store, c._$L_(t.states), c._$n__$M_(t.debugger, c._$n__$M_(t.data, value)));
     assert.equal(attr(find(prior, t.textarea), t.value), '');
     assert.equal(attr(find(prior, t.input), t.value), 1);
   }

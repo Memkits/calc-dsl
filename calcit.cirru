@@ -31,9 +31,15 @@
             let
                 instance $ repl/start $ js-object (:prompt "|> ")
                   :eval $ fn (input context filename cb)
-                    try
-                      cb nil $ eval-input $ trim (decode-map-as input 'String)
-                      fn (error) (cb error)
+                    hint-fn $ Fn JsObject JsObject JsObject
+                      Fn (JsNullish String) (JsNullish Number) (-> Unit)
+                      -> Unit
+                      :features :io :js-ffi
+                    match
+                      try-js $ eval-input $ trim
+                        decode-map-as input $ quote String
+                      (:ok result) (cb nil result)
+                      (:err error) (cb error nil)
               .!on instance |exit handle-exit
             , &unit
           :examples $ []
@@ -60,32 +66,30 @@
                     cursor $ state-cursor branch
                     initial $ {} (:content |) (:x 1)
                       :result $ []
-                    raw-state $ .unwrap-or
-                      respo.cursor/get-state-at branch $ [] :data
-                      , initial
-                    state $ decode-map-as
-                      if
-                        or
-                          .none? $ nil->option raw-state
-                          identical? false raw-state
-                        , initial raw-state
-                      Map Tag calc-dsl.schema/DebuggerField
+                    raw-state $ respo.cursor/get-state-at branch $ [] :data
+                    state $ match raw-state
+                      (:some v)
+                        match
+                          try-decode-map-as v $ Map Tag calc-dsl.schema/DebuggerField
+                          (:ok decoded) decoded
+                          (:err _)
+                            decode-map-as initial $ Map Tag calc-dsl.schema/DebuggerField
+                      (:none)
+                        decode-map-as initial $ Map Tag calc-dsl.schema/DebuggerField
                   comp-debugger cursor state
                 if dev?
                   Some $ comp-typed-reel (>> states :reel) reel ({}) on-control!
                   , None
           :examples $ []
           :schema $ quote $ Fn
-            reel.typed/State Op $ Map Tag Dynamic
+            reel.typed/State Op $ Map Tag $ Map respo.schema/CoordKey respo.schema/StateValue
             Fn reel.typed/Control (-> Unit) (:features :state)
             -> respo.schema/Component
             :features :io :js-ffi :state
         'comp-debugger $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-debugger (cursor state)
             div
-              {} $ :style $ assoc
-                decode-map-as (.merge ui/global ui/fullscreen ui/row) 'Map
-                , :padding 8
+              {} $ :style $ assoc (.merge ui/global ui/fullscreen ui/row) :padding 8
               textarea $ {}
                 :value $ get state :content
                 :placeholder |Content
@@ -313,17 +317,25 @@
                       (:binary f)
                         decode-map-as (apply f args) 'Number
                       (:rand)
-                        let
-                            f rand
-                          if (fn? f)
-                            decode-map-as (apply f args) 'Number
-                            raise "|Invalid math function"
+                        decode-map-as
+                          match (.first args)
+                            (:some n)
+                                js-cast rand $ Fn Number $ -> Number
+                                , n
+                            (:none)
+                                js-cast rand $ Fn Number $ -> Number
+                                , 1
+                          quote Number
                       (:rand-int)
-                        let
-                            f rand-int
-                          if (fn? f)
-                            decode-map-as (apply f args) 'Number
-                            raise "|Invalid math function"
+                        decode-map-as
+                          match (.first args)
+                            (:some n)
+                                js-cast rand_int $ Fn Number $ -> Number
+                                , n
+                            (:none)
+                                js-cast rand_int $ Fn Number $ -> Number
+                                , 1
+                          quote Number
                 do (println "|Unknown expression:" expr) 1
           :examples $ []
           :schema $ quote $ Fn (List Expr) (Map String Number) (-> Number) (:features :io :js-ffi) (:open :reflect)
@@ -397,11 +409,13 @@
           :examples $ []
           :schema $ quote $ Fn Number (-> Number)
         'math-max $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn math-max (x & xs) (.foldl xs x &max)
+          :code $ quote $ defn math-max (x & xs)
+            .foldl xs x $ fn (a b) (&max a b)
           :examples $ []
           :schema $ quote $ Fn Number (& Number) (-> Number)
         'math-min $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn math-min (x & xs) (.foldl xs x &min)
+          :code $ quote $ defn math-min (x & xs)
+            .foldl xs x $ fn (a b) (&min a b)
           :examples $ []
           :schema $ quote $ Fn Number (& Number) (-> Number)
         'math-mul $ %{} 'CodeEntry (:doc |)
@@ -458,7 +472,7 @@
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns calc-dsl.core
           :require
-            |@calcit/std :refer $ rand rand-int
+            |@calcit/std :refer $ rand rand_int
             calcit.test :refer $ is=
     'calc-dsl.main $ %{} 'FileEntry
       :defs $ {}
@@ -466,7 +480,8 @@
           :code $ quote $ defref *reel (reel/new-reel schema/store)
           :examples $ []
           :schema $ quote $ Ref
-            reel/State schema/Op $ Map Tag Dynamic
+            reel/State schema/Op $ Map Tag $ Map respo.schema/CoordKey respo.schema/StateValue
+            :open :cache
         'dispatch! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn dispatch! (op)
             when config/dev? $ match op
@@ -485,9 +500,12 @@
             let
                 raw $ js/localStorage.getItem $ .unwrap-or (get config/site :storage-key) |
               when (js-present? raw)
-                dispatch! $ schema/Op :hydrate-storage $ decode-map-as
-                  parse-cirru-edn $ decode-map-as raw String
-                  Map Tag Dynamic
+                match
+                  try-parse-cirru-edn-as (decode-map-as raw String)
+                    Map Tag $ Map respo.schema/CoordKey EdnValue
+                  (:ok _hydrated)
+                    dispatch! $ schema/Op :hydrate-storage schema/store
+                  (:err _msg) &unit
             render-app!
             add-watch! *reel :changes $ fn (r p) (render-app!)
             reel.util/listen-devtools-toggle! |a $ fn () $ dispatch! (schema/Op :reel/toggle)
@@ -521,11 +539,13 @@
               do (remove-watch! *reel :changes) (clear-cache!)
                 add-watch! *reel :changes $ fn (reel prev) (render-app!)
                 reset! *reel $ reel/refresh updater @*reel schema/store
-                hud! |ok~ |Ok
-              hud! |error build-errors
+                (js-cast hud! (Fn String String (-> Unit)))
+                  , |ok~ |Ok
+              (js-cast hud! (Fn String JsObject (-> Unit)))
+                , |error build-errors
             , &unit
           :examples $ []
-          :schema $ quote $ Fn (-> Unit) (:features :io :state)
+          :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'render-app! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn render-app! ()
             with-memo-frame $ fn () $ render! mount-target (comp-container @*reel on-control!)
@@ -561,7 +581,7 @@
         'Op $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defenum Op
             :states (List respo.schema/CoordKey) calc-dsl.schema/StatePayload
-            :hydrate-storage $ Map Tag Dynamic
+            :hydrate-storage $ Map Tag $ Map respo.schema/CoordKey respo.schema/StateValue
             :reel/toggle
             :reel/recall Number
             :reel/run
@@ -594,19 +614,17 @@
           :schema $ quote UnionDef
         'read-states $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn read-states (store)
-            decode-map-as
-              .unwrap-or (get store :states) ({})
-              Map respo.schema/CoordKey Dynamic
+            .unwrap-or (get store :states) ({})
           :examples $ []
-          :schema $ quote $ Fn (Map Tag V)
-            -> $ Map respo.schema/CoordKey Dynamic
-            :generics V
+          :schema $ quote $ Fn
+            Map Tag $ Map respo.schema/CoordKey respo.schema/StateValue
+            -> $ Map respo.schema/CoordKey respo.schema/StateValue
         'store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def store
             {} $ :states $ {}
               :cursor $ []
           :examples $ []
-          :schema $ quote $ Map Tag Dynamic
+          :schema $ quote $ Map Tag (Map respo.schema/CoordKey respo.schema/StateValue)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns calc-dsl.schema
     'calc-dsl.test $ %{} 'FileEntry
@@ -729,12 +747,13 @@
                 assoc store :states $ update-state-map (calc-dsl.schema/read-states store)
                   decode-map-as cursor $ List respo.schema/CoordKey
                   decode-map-as s calc-dsl.schema/StatePayload
-              (:hydrate-storage d)
-                decode-map-as d $ Map Tag Dynamic
+              (:hydrate-storage d) d
               _ store
           :examples $ []
-          :schema $ quote $ Fn (Map Tag Dynamic) calc-dsl.schema/Op String Number
-            -> $ Map Tag Dynamic
+          :schema $ quote $ Fn
+            Map Tag $ Map respo.schema/CoordKey respo.schema/StateValue
+            , calc-dsl.schema/Op String Number
+              -> $ Map Tag $ Map respo.schema/CoordKey respo.schema/StateValue
           :tests $ [] $ %{} 'TestEntry (:name |accepts-reel-string-and-debugger-result)
             :code $ quote $ let
                 reel-cursor $ [] :reel :query
