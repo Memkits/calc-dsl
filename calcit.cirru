@@ -83,7 +83,7 @@
           :examples $ []
           :schema $ quote $ Fn
             reel.typed/State Op $ Map Tag $ Map respo.schema/CoordKey respo.schema/StateValue
-            Fn reel.typed/Control (-> Unit) (:features :state)
+            Fn reel.typed/Control (-> Unit) (:features :io :state)
             -> respo.schema/Component
             :features :io :js-ffi :state
         'comp-debugger $ %{} 'CodeEntry (:doc |)
@@ -481,7 +481,6 @@
           :examples $ []
           :schema $ quote $ Ref
             reel/State schema/Op $ Map Tag $ Map respo.schema/CoordKey respo.schema/StateValue
-            :open :cache
         'dispatch! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn dispatch! (op)
             when config/dev? $ match op
@@ -491,6 +490,7 @@
               (:some control) (reel/apply-control updater @*reel control)
               (:none)
                 reel/record-op updater @*reel op (generate-id!) (now-ms)
+            render-app!
             , &unit
           :examples $ []
           :schema $ quote $ Fn schema/Op (-> Unit) (:features :io :js-ffi :state)
@@ -507,7 +507,6 @@
                     dispatch! $ schema/Op :hydrate-storage schema/store
                   (:err _msg) &unit
             render-app!
-            add-watch! *reel :changes $ fn (r p) (render-app!)
             reel.util/listen-devtools-toggle! |a $ fn () $ dispatch! (schema/Op :reel/toggle)
             js/window.addEventListener |beforeunload $ fn (_event) (persist-storage!)
             js/setInterval persist-storage! 60000
@@ -522,9 +521,10 @@
         'on-control! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn on-control! (control)
             reset! *reel $ reel/apply-control updater @*reel control
+            render-app!
             , &unit
           :examples $ []
-          :schema $ quote $ Fn reel/Control (-> Unit) (:features :state)
+          :schema $ quote $ Fn reel/Control (-> Unit) (:features :io :js-ffi :state)
         'persist-storage! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn persist-storage! ()
             js/localStorage.setItem
@@ -536,9 +536,9 @@
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
             if (js-nullish? build-errors)
-              do (remove-watch! *reel :changes) (clear-cache!)
-                add-watch! *reel :changes $ fn (reel prev) (render-app!)
+              do (clear-cache!)
                 reset! *reel $ reel/refresh updater @*reel schema/store
+                render-app!
                 (js-cast hud! (Fn String String (-> Unit)))
                   , |ok~ |Ok
               (js-cast hud! (Fn String JsObject (-> Unit)))
