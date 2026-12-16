@@ -118,7 +118,7 @@
                           decode-map-as
                             .unwrap $ get state :content
                             , 'String
-                          decode-map-as
+                          Some $ decode-map-as
                             .unwrap $ get state :x
                             , 'Number
                   , &unit
@@ -151,7 +151,7 @@
                           decode-map-as
                             .unwrap $ get state :content
                             , 'String
-                          decode-map-as
+                          Some $ decode-map-as
                             .unwrap $ get state :x
                             , 'Number
                 pre $ {} $ :inner-text
@@ -220,8 +220,8 @@
           :schema $ quote UnionDef
         'MathOperation $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defenum MathOperation
-            :variadic $ Fn & Number $ -> Number
-            :nonempty $ Fn Number & Number $ -> Number
+            :variadic $ Fn (List Number) (-> Number)
+            :nonempty $ Fn Number (List Number) (-> Number)
             :unary $ Fn Number $ -> Number
             :binary $ Fn Number Number $ -> Number
             :rand
@@ -271,14 +271,14 @@
           :examples $ []
           :schema $ quote $ Fn Expr (Map String Number) (-> Number) (:features :io :js-ffi)
         'calc-x-code $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn calc-x-code (code & xs)
+          :code $ quote $ defn calc-x-code (code x)
             let
-                v $ .unwrap-or (first xs) 1
+                v $ .unwrap-or x 1
                 tree $ decode-map-as (parse-cirru-list code) (List Expr)
               map tree $ fn (expr)
                 calc-expr expr $ {} $ |x v
           :examples $ []
-          :schema $ quote $ Fn String (& Number)
+          :schema $ quote $ Fn String (Option Number)
             -> $ List Number
             :features :io
         'call-expr $ %{} 'CodeEntry (:doc |)
@@ -308,14 +308,19 @@
                   let
                       args $ map body $ fn (x) (calc-expr x scope)
                     match method
-                      (:variadic f)
-                        decode-map-as (apply f args) 'Number
+                      (:variadic f) (f args)
                       (:nonempty f)
-                        decode-map-as (apply f args) 'Number
+                        match (first args)
+                          (:some x)
+                            f x $ rest args
+                          (:none)
+                            do (println "|Expected at least 1 argument for:" expr-name) 0
                       (:unary f)
-                        decode-map-as (apply f args) 'Number
+                        f $ .unwrap $ get args 0
                       (:binary f)
-                        decode-map-as (apply f args) 'Number
+                        f
+                          .unwrap $ get args 0
+                          .unwrap $ get args 1
                       (:rand)
                         decode-map-as
                           match (.first args)
@@ -355,9 +360,9 @@
           :examples $ []
           :schema $ quote $ Fn Number (-> Number) (:features :js-ffi)
         'math-add $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn math-add (& xs) (.foldl xs 0 &+)
+          :code $ quote $ defn math-add (xs) (.foldl xs 0 &+)
           :examples $ []
-          :schema $ quote $ Fn (& Number) (-> Number)
+          :schema $ quote $ Fn (List Number) (-> Number)
         'math-dict $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def math-dict
             {}
@@ -391,37 +396,37 @@
           :examples $ []
           :schema $ quote $ Map String MathOperation
         'math-div $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn math-div (& xs)
+          :code $ quote $ defn math-div (xs)
             match (first xs)
               (:none) 1
               (:some x)
                 .foldl (rest xs) x &/
           :examples $ []
-          :schema $ quote $ Fn (& Number) (-> Number) (:features :js-ffi)
+          :schema $ quote $ Fn (List Number) (-> Number) (:features :js-ffi)
           :tests $ [] $ %{} 'TestEntry (:name |preserves-zero-unary-and-left-fold)
             :code $ quote $ do
-              is= 1 $ math-div
-              is= 2 $ math-div 2
-              is= 1 $ math-div 12 4 3
+              is= 1 $ math-div $ []
+              is= 2 $ math-div $ [] 2
+              is= 1 $ math-div $ [] 12 4 3
             :tags $ #{} :unit
         'math-invert $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn math-invert (x) (/ 1 x)
           :examples $ []
           :schema $ quote $ Fn Number (-> Number)
         'math-max $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn math-max (x & xs)
+          :code $ quote $ defn math-max (x xs)
             .foldl xs x $ fn (a b) (&max a b)
           :examples $ []
-          :schema $ quote $ Fn Number (& Number) (-> Number)
+          :schema $ quote $ Fn Number (List Number) (-> Number)
         'math-min $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn math-min (x & xs)
+          :code $ quote $ defn math-min (x xs)
             .foldl xs x $ fn (a b) (&min a b)
           :examples $ []
-          :schema $ quote $ Fn Number (& Number) (-> Number)
+          :schema $ quote $ Fn Number (List Number) (-> Number)
         'math-mul $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn math-mul (& xs) (.foldl xs 1 &*)
+          :code $ quote $ defn math-mul (xs) (.foldl xs 1 &*)
           :examples $ []
-          :schema $ quote $ Fn (& Number) (-> Number)
+          :schema $ quote $ Fn (List Number) (-> Number)
         'math-negate $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn math-negate (x) (- 0 x)
           :examples $ []
@@ -441,18 +446,18 @@
           :examples $ []
           :schema $ quote $ Fn Number Number (-> Number)
         'math-sub $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn math-sub (& xs)
+          :code $ quote $ defn math-sub (xs)
             match (first xs)
               (:none) 0
               (:some x)
                 .foldl (rest xs) x &-
           :examples $ []
-          :schema $ quote $ Fn (& Number) (-> Number) (:features :js-ffi)
+          :schema $ quote $ Fn (List Number) (-> Number) (:features :js-ffi)
           :tests $ [] $ %{} 'TestEntry (:name |preserves-zero-unary-and-left-fold)
             :code $ quote $ do
-              is= 0 $ math-sub
-              is= 2 $ math-sub 2
-              is= 5 $ math-sub 10 3 2
+              is= 0 $ math-sub $ []
+              is= 2 $ math-sub $ [] 2
+              is= 5 $ math-sub $ [] 10 3 2
             :tags $ #{} :unit
         'parse-literal $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn parse-literal (x scope)
@@ -724,11 +729,13 @@
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi)
         'test-variables $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn test-variables ()
-            is $ = ([] 4) (calc-x-code "|* x x" 2)
-            is $ = ([] 9) (calc-x-code "|* x x" 3)
+            is $ = ([] 4)
+              calc-x-code "|* x x" $ Some 2
+            is $ = ([] 9)
+              calc-x-code "|* x x" $ Some 3
             is $ =
               [] $ expect-number |expected-Math-result $ js/Math.pow 4 6
-              calc-x-code "|pow (+ x 1) (* x 2)" 3
+              calc-x-code "|pow (+ x 1) (* x 2)" $ Some 3
             , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi)
