@@ -108,7 +108,7 @@ test('input values are validated rather than silently coerced', () => {
 
 test('legacy nil and false debugger states use the original defaults', () => {
   for (const value of [null, false]) {
-    const prior = c.assoc_in(store, c._$L_(t.states), c._$n__$M_(t.debugger, c._$n__$M_(t.data, value)));
+    const prior = c._$n__$M_(t.states, c._$n__$M_(t.debugger, c._$n__$M_(t.data, value)));
     assert.equal(attr(find(prior, t.textarea), t.value), '');
     assert.equal(attr(find(prior, t.input), t.value), 1);
   }
