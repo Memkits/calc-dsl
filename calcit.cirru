@@ -31,7 +31,7 @@
             let
                 instance $ repl/start $ js-object (:prompt "|> ")
                   :eval $ fn (input context filename cb)
-                    hint-fn $ Fn JsObject JsObject JsObject
+                    fn-type $ Fn JsObject JsObject JsObject
                       Fn (JsNullish String) (JsNullish Number) (-> Unit)
                       -> Unit
                       :features :io :js-ffi
@@ -95,13 +95,13 @@
                 :placeholder |Content
                 :style $ .merge ui/textarea $ {} (:width 300) (:font-family ui/font-code)
                 :on-input $ fn (e d!)
-                  hint-fn $ Fn respo.schema/RespoEvent
+                  fn-type $ Fn respo.schema/RespoEvent
                     Fn Op $ -> Unit
                     -> Unit
                   d! $ Op :states cursor $ assoc state :content
                     expect-string |input.value $ :value e
                 :on-keydown $ fn (e d!)
-                  hint-fn $ Fn respo.schema/RespoEvent
+                  fn-type $ Fn respo.schema/RespoEvent
                     Fn Op $ -> Unit
                     -> Unit
                   let
@@ -132,7 +132,7 @@
                     :value $ get state :x
                     :style $ .merge ui/input $ {} (:width 80) (:font-family ui/font-code) (:min-width 60)
                     :on-input $ fn (e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn Op $ -> Unit
                         -> Unit
                       d! $ Op :states cursor $ assoc state :x
@@ -143,7 +143,7 @@
                 div ({})
                   button $ {} (:style ui/button) (:inner-text |Run)
                     :on-click $ fn (e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn Op $ -> Unit
                         -> Unit
                       d! $ Op :states cursor $ assoc state :result
