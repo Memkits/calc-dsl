@@ -3,29 +3,25 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |calc-dsl
   :entries $ {}
-    :cli $ {} (:description |) (:init-fn 'calc-dsl.cli/main!) (:mode :js) (:reload-fn 'calc-dsl.cli/reload!) (:target :node)
-      :feature-policy $ {}
+    :cli $ {} (:init-fn 'calc-dsl.cli/main!) (:mode :js) (:reload-fn 'calc-dsl.cli/reload!) (:target :node)
       :modules $ []
       :type-slots $ {} $ :dispatch-op 'calc-dsl.schema/Op
-    :default $ {} (:description |) (:init-fn 'calc-dsl.main/main!) (:mode :js) (:reload-fn 'calc-dsl.main/reload!) (:target :browser)
-      :feature-policy $ {}
+    :default $ {} (:init-fn 'calc-dsl.main/main!) (:mode :js) (:reload-fn 'calc-dsl.main/reload!) (:target :browser)
       :modules $ [] |respo.calcit/ |respo-ui.calcit/ |reel.calcit/ |js-ffi/
       :type-slots $ {} $ :dispatch-op 'calc-dsl.schema/Op
   :files $ {}
     'calc-dsl.cli $ %{} 'FileEntry
       :defs $ {}
-        'eval-input $ %{} 'CodeEntry (:doc |)
+        'eval-input $ %{} 'CodeEntry
           :code $ quote $ defn eval-input (code)
             .unwrap-or
               first $ calc-x-code code
               , 0
-          :examples $ []
           :schema $ quote $ Fn String (-> Number) (:features :io)
-        'handle-exit $ %{} 'CodeEntry (:doc |)
+        'handle-exit $ %{} 'CodeEntry
           :code $ quote $ defn handle-exit () (js/process.exit 0) &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi)
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! ()
             println "|\nStarting Calc DSL REPL.\nSupported operations https://github.com/Memkits/calc-dsl#operations.\n"
             let
@@ -42,20 +38,17 @@
                       (:err error) (cb error nil)
               .!on instance |exit handle-exit
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi)
-        'reload! $ %{} 'CodeEntry (:doc |)
+        'reload! $ %{} 'CodeEntry
           :code $ quote $ defn reload! () (println |reloading...)
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns calc-dsl.cli
-          :require (|repl :as repl)
-            calc-dsl.core :refer $ calc-x-code
-            clojure.string :as string
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns calc-dsl.cli $ :require (|repl :as repl)
+          calc-dsl.core :refer $ calc-x-code
+          clojure.string :as string
     'calc-dsl.comp.container $ %{} 'FileEntry
       :defs $ {}
-        'comp-container $ %{} 'CodeEntry (:doc |)
+        'comp-container $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-container (reel on-control!)
             let
                 store $ :store reel
@@ -80,13 +73,12 @@
                 if dev?
                   Some $ comp-typed-reel (>> states :reel) reel ({}) on-control!
                   , None
-          :examples $ []
           :schema $ quote $ Fn
             reel.typed/State Op $ Map Tag $ Map respo.schema/CoordKey respo.schema/StateValue
             Fn reel.typed/Control (-> Unit) (:features :io :state)
             -> respo.schema/Component
             :features :io :js-ffi :state
-        'comp-debugger $ %{} 'CodeEntry (:doc |)
+        'comp-debugger $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-debugger (cursor state)
             div
               {} $ :style $ assoc (.merge ui/global ui/fullscreen ui/row) :padding 8
@@ -163,28 +155,25 @@
                 div $ {} $ :style ui/expand
                 div ({}) (<> "|Docs: ")
                   a $ {} (:href |http://github.com/Memkits/calc-dsl/) (:target |_blank) (:inner-text |http://github.com/Memkits/calc-dsl/)
-          :examples $ []
           :schema $ quote $ Fn (List respo.schema/CoordKey) (Map Tag calc-dsl.schema/DebuggerField) (-> respo.schema/Component) (:features :io :js-ffi)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns calc-dsl.comp.container
-          :require
-            hsl.core :refer $ hsl
-            respo-ui.core :as ui
-            respo.core :refer $ defcomp defeffect <> >> div button textarea span input a pre state-cursor
-            reel.comp.reel :refer $ comp-typed-reel
-            calc-dsl.config :refer $ dev?
-            calc-dsl.core :refer $ calc-x-code
-            clojure.string :as string
-            js-ffi.contract :refer $ expect-string
-            calc-dsl.schema :refer $ Op
-            respo.comp.space :refer $ space-x space-y
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns calc-dsl.comp.container $ :require
+          hsl.core :refer $ hsl
+          respo-ui.core :as ui
+          respo.core :refer $ defcomp defeffect <> >> div button textarea span input a pre state-cursor
+          reel.comp.reel :refer $ comp-typed-reel
+          calc-dsl.config :refer $ dev?
+          calc-dsl.core :refer $ calc-x-code
+          clojure.string :as string
+          js-ffi.contract :refer $ expect-string
+          calc-dsl.schema :refer $ Op
+          respo.comp.space :refer $ space-x space-y
     'calc-dsl.config $ %{} 'FileEntry
       :defs $ {}
-        'cdn? $ %{} 'CodeEntry (:doc |)
+        'cdn? $ %{} 'CodeEntry
           :code $ quote $ def cdn? (detect-cdn?)
-          :examples $ []
           :schema $ quote Bool
-        'detect-cdn? $ %{} 'CodeEntry (:doc |)
+        'detect-cdn? $ %{} 'CodeEntry
           :code $ quote $ defn detect-cdn? ()
             cond
                 calcit.js/exists? js/window
@@ -196,29 +185,25 @@
                     = |true $ expect-string |process.env.cdn raw
                     , false
               true false
-          :examples $ []
           :schema $ quote $ Fn (-> Bool) (:features :js-ffi)
-        'dev? $ %{} 'CodeEntry (:doc |)
+        'dev? $ %{} 'CodeEntry
           :code $ quote $ def dev?
             = |dev $ .unwrap-or (get-env |mode) |release
-          :examples $ []
           :schema $ quote Bool
-        'site $ %{} 'CodeEntry (:doc |)
+        'site $ %{} 'CodeEntry
           :code $ quote $ def site
             {} (:dev-ui |http://localhost:8100/main-fonts.css) (:release-ui |http://cdn.tiye.me/favored-fonts/main-fonts.css) (:cdn-url |http://cdn.tiye.me/calc-dsl/) (:title "|Calc DSL") (:icon |http://cdn.tiye.me/logo/memkits.png) (:storage-key |calc-dsl)
-          :examples $ []
           :schema $ quote $ Map Tag String
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns calc-dsl.config
-          :require $ js-ffi.contract :refer $ expect-string
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns calc-dsl.config $ :require
+          js-ffi.contract :refer $ expect-string
     'calc-dsl.core $ %{} 'FileEntry
       :defs $ {}
         'Expr $ %{} 'CodeEntry
           :doc "|Recursive String/List tree used by the parser, evaluator and scope binding."
           :code $ quote $ defunion Expr String (List Expr)
-          :examples $ []
           :schema $ quote UnionDef
-        'MathOperation $ %{} 'CodeEntry (:doc |)
+        'MathOperation $ %{} 'CodeEntry
           :code $ quote $ defenum MathOperation
             :variadic $ Fn (List Number) (-> Number)
             :nonempty $ Fn Number (List Number) (-> Number)
@@ -226,9 +211,8 @@
             :binary $ Fn Number Number $ -> Number
             :rand
             :rand-int
-          :examples $ []
           :schema $ quote EnumDef
-        'bind-scope $ %{} 'CodeEntry (:doc |)
+        'bind-scope $ %{} 'CodeEntry
           :code $ quote $ defn bind-scope (pairs scope)
             if (empty? pairs) scope $ let[] (k v)
               match
@@ -244,11 +228,10 @@
                         raise "|Expected a string binding name"
                 recur (rest pairs)
                   assoc scope name $ calc-expr v scope
-          :examples $ []
           :schema $ quote $ Fn (List Expr) (Map String Number)
             -> $ Map String Number
             :features :io :js-ffi
-        'calc-expr $ %{} 'CodeEntry (:doc |)
+        'calc-expr $ %{} 'CodeEntry
           :code $ quote $ defn calc-expr (expr scope)
             match expr
               (String literal) (parse-literal literal scope)
@@ -268,20 +251,18 @@
                         List Expr
                       , scope
                   call-expr expr-list scope
-          :examples $ []
           :schema $ quote $ Fn Expr (Map String Number) (-> Number) (:features :io :js-ffi)
-        'calc-x-code $ %{} 'CodeEntry (:doc |)
+        'calc-x-code $ %{} 'CodeEntry
           :code $ quote $ defn calc-x-code (code x)
             let
                 v $ .unwrap-or x 1
                 tree $ decode-map-as (parse-cirru-list code) (List Expr)
               map tree $ fn (expr)
                 calc-expr expr $ {} $ |x v
-          :examples $ []
           :schema $ quote $ Fn String (Option Number)
             -> $ List Number
             :features :io
-        'call-expr $ %{} 'CodeEntry (:doc |)
+        'call-expr $ %{} 'CodeEntry
           :code $ quote $ defn call-expr (expr scope)
             let
                 body $ rest expr
@@ -342,28 +323,23 @@
                                 , 1
                           quote Number
                 do (println "|Unknown expression:" expr) 1
-          :examples $ []
           :schema $ quote $ Fn (List Expr) (Map String Number) (-> Number) (:features :io :js-ffi) (:open :reflect)
-        'ffi-log $ %{} 'CodeEntry (:doc |)
+        'ffi-log $ %{} 'CodeEntry
           :code $ quote $ defn ffi-log (x)
             decode-map-as (js/Math.log x) 'Number
-          :examples $ []
           :schema $ quote $ Fn Number (-> Number) (:features :js-ffi)
-        'ffi-tan $ %{} 'CodeEntry (:doc |)
+        'ffi-tan $ %{} 'CodeEntry
           :code $ quote $ defn ffi-tan (x)
             decode-map-as (js/Math.tan x) 'Number
-          :examples $ []
           :schema $ quote $ Fn Number (-> Number) (:features :js-ffi)
-        'ffi-trunc $ %{} 'CodeEntry (:doc |)
+        'ffi-trunc $ %{} 'CodeEntry
           :code $ quote $ defn ffi-trunc (x)
             decode-map-as (js/Math.trunc x) 'Number
-          :examples $ []
           :schema $ quote $ Fn Number (-> Number) (:features :js-ffi)
-        'math-add $ %{} 'CodeEntry (:doc |)
+        'math-add $ %{} 'CodeEntry
           :code $ quote $ defn math-add (xs) (.foldl xs 0 &+)
-          :examples $ []
           :schema $ quote $ Fn (List Number) (-> Number)
-        'math-dict $ %{} 'CodeEntry (:doc |)
+        'math-dict $ %{} 'CodeEntry
           :code $ quote $ def math-dict
             {}
               |+ $ MathOperation :variadic math-add
@@ -393,15 +369,13 @@
               |rand $ MathOperation :rand
               |rand-int $ MathOperation :rand-int
               |trunc $ MathOperation :unary ffi-trunc
-          :examples $ []
           :schema $ quote $ Map String MathOperation
-        'math-div $ %{} 'CodeEntry (:doc |)
+        'math-div $ %{} 'CodeEntry
           :code $ quote $ defn math-div (xs)
             match (first xs)
               (:none) 1
               (:some x)
                 .foldl (rest xs) x &/
-          :examples $ []
           :schema $ quote $ Fn (List Number) (-> Number) (:features :js-ffi)
           :tests $ [] $ %{} 'TestEntry (:name |preserves-zero-unary-and-left-fold)
             :code $ quote $ do
@@ -409,49 +383,40 @@
               is= 2 $ math-div $ [] 2
               is= 1 $ math-div $ [] 12 4 3
             :tags $ #{} :unit
-        'math-invert $ %{} 'CodeEntry (:doc |)
+        'math-invert $ %{} 'CodeEntry
           :code $ quote $ defn math-invert (x) (/ 1 x)
-          :examples $ []
           :schema $ quote $ Fn Number (-> Number)
-        'math-max $ %{} 'CodeEntry (:doc |)
+        'math-max $ %{} 'CodeEntry
           :code $ quote $ defn math-max (x xs)
             .foldl xs x $ fn (a b) (&max a b)
-          :examples $ []
           :schema $ quote $ Fn Number (List Number) (-> Number)
-        'math-min $ %{} 'CodeEntry (:doc |)
+        'math-min $ %{} 'CodeEntry
           :code $ quote $ defn math-min (x xs)
             .foldl xs x $ fn (a b) (&min a b)
-          :examples $ []
           :schema $ quote $ Fn Number (List Number) (-> Number)
-        'math-mul $ %{} 'CodeEntry (:doc |)
+        'math-mul $ %{} 'CodeEntry
           :code $ quote $ defn math-mul (xs) (.foldl xs 1 &*)
-          :examples $ []
           :schema $ quote $ Fn (List Number) (-> Number)
-        'math-negate $ %{} 'CodeEntry (:doc |)
+        'math-negate $ %{} 'CodeEntry
           :code $ quote $ defn math-negate (x) (- 0 x)
-          :examples $ []
           :schema $ quote $ Fn Number (-> Number)
-        'math-quot $ %{} 'CodeEntry (:doc |)
+        'math-quot $ %{} 'CodeEntry
           :code $ quote $ defn math-quot (x y)
             ffi-trunc $ / x y
-          :examples $ []
           :schema $ quote $ Fn Number Number (-> Number) (:features :js-ffi)
-        'math-rem $ %{} 'CodeEntry (:doc |)
+        'math-rem $ %{} 'CodeEntry
           :code $ quote $ defn math-rem (x y) (&number:rem x y)
-          :examples $ []
           :schema $ quote $ Fn Number Number (-> Number)
-        'math-root $ %{} 'CodeEntry (:doc |)
+        'math-root $ %{} 'CodeEntry
           :code $ quote $ defn math-root (x y)
             pow x $ / 1 y
-          :examples $ []
           :schema $ quote $ Fn Number Number (-> Number)
-        'math-sub $ %{} 'CodeEntry (:doc |)
+        'math-sub $ %{} 'CodeEntry
           :code $ quote $ defn math-sub (xs)
             match (first xs)
               (:none) 0
               (:some x)
                 .foldl (rest xs) x &-
-          :examples $ []
           :schema $ quote $ Fn (List Number) (-> Number) (:features :js-ffi)
           :tests $ [] $ %{} 'TestEntry (:name |preserves-zero-unary-and-left-fold)
             :code $ quote $ do
@@ -459,7 +424,7 @@
               is= 2 $ math-sub $ [] 2
               is= 5 $ math-sub $ [] 10 3 2
             :tags $ #{} :unit
-        'parse-literal $ %{} 'CodeEntry (:doc |)
+        'parse-literal $ %{} 'CodeEntry
           :code $ quote $ defn parse-literal (x scope)
             let
                 parsed $ parse-float x
@@ -472,21 +437,18 @@
                 (contains? scope x)
                   .unwrap-or (get scope x) 0
                 true $ do (println |unknown x) 0
-          :examples $ []
           :schema $ quote $ Fn String (Map String Number) (-> Number) (:features :io)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns calc-dsl.core
-          :require
-            |@calcit/std :refer $ rand rand_int
-            calcit.test :refer $ is=
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns calc-dsl.core $ :require
+          |@calcit/std :refer $ rand rand_int
+          calcit.test :refer $ is=
     'calc-dsl.main $ %{} 'FileEntry
       :defs $ {}
-        '*reel $ %{} 'CodeEntry (:doc |)
+        '*reel $ %{} 'CodeEntry
           :code $ quote $ defref *reel (reel/new-reel schema/store)
-          :examples $ []
           :schema $ quote $ Ref
             reel/State schema/Op $ Map Tag $ Map respo.schema/CoordKey respo.schema/StateValue
-        'dispatch! $ %{} 'CodeEntry (:doc |)
+        'dispatch! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch! (op)
             when config/dev? $ match op
               (:states _ _) &unit
@@ -497,9 +459,8 @@
                 reel/record-op updater @*reel op (generate-id!) (now-ms)
             render-app!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn schema/Op (-> Unit) (:features :io :js-ffi :state)
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! ()
             println "|Running mode:" $ if config/dev? |dev |release
             let
@@ -516,29 +477,25 @@
             js/window.addEventListener |beforeunload $ fn (_event) (persist-storage!)
             js/setInterval persist-storage! 60000
             println "|App started."
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'mount-target $ %{} 'CodeEntry (:doc |)
+        'mount-target $ %{} 'CodeEntry
           :code $ quote $ def mount-target
             .unwrap $ query-selector |.app
-          :examples $ []
           :schema $ quote respo.dom/DomElement
-        'on-control! $ %{} 'CodeEntry (:doc |)
+        'on-control! $ %{} 'CodeEntry
           :code $ quote $ defn on-control! (control)
             reset! *reel $ reel/apply-control updater @*reel control
             render-app!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn reel/Control (-> Unit) (:features :io :js-ffi :state)
-        'persist-storage! $ %{} 'CodeEntry (:doc |)
+        'persist-storage! $ %{} 'CodeEntry
           :code $ quote $ defn persist-storage! ()
             js/localStorage.setItem
               .unwrap-or (get config/site :storage-key) |
               format-cirru-edn $ :store @*reel
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state)
-        'reload! $ %{} 'CodeEntry (:doc |)
+        'reload! $ %{} 'CodeEntry
           :code $ quote $ defn reload! ()
             if (js-nullish? build-errors)
               do (clear-cache!)
@@ -549,41 +506,36 @@
               (js-cast hud! (Fn String JsObject (-> Unit)))
                 , |error build-errors
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'render-app! $ %{} 'CodeEntry (:doc |)
+        'render-app! $ %{} 'CodeEntry
           :code $ quote $ defn render-app! ()
             with-memo-frame $ fn () $ render! mount-target (comp-container @*reel on-control!)
               fn (op) (dispatch! op)
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
-        'snippets $ %{} 'CodeEntry (:doc |)
+        'snippets $ %{} 'CodeEntry
           :code $ quote $ defn snippets () (println config/cdn?)
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns calc-dsl.main
-          :require
-            respo.core :refer $ render! clear-cache! realize-ssr!
-            calc-dsl.comp.container :refer $ comp-container
-            calc-dsl.updater :refer $ updater
-            calc-dsl.schema :as schema
-            cljs.reader :refer $ read-string
-            calc-dsl.config :as config
-            |./calcit.build-errors :default build-errors
-            |bottom-tip :default hud!
-            respo.ffi.browser :refer $ query-selector
-            respo.memo :refer $ with-memo-frame
-            reel.typed :as reel
-            js-ffi.shared :refer $ now-ms
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns calc-dsl.main $ :require
+          respo.core :refer $ render! clear-cache! realize-ssr!
+          calc-dsl.comp.container :refer $ comp-container
+          calc-dsl.updater :refer $ updater
+          calc-dsl.schema :as schema
+          cljs.reader :refer $ read-string
+          calc-dsl.config :as config
+          |./calcit.build-errors :default build-errors
+          |bottom-tip :default hud!
+          respo.ffi.browser :refer $ query-selector
+          respo.memo :refer $ with-memo-frame
+          reel.typed :as reel
+          js-ffi.shared :refer $ now-ms
     'calc-dsl.schema $ %{} 'FileEntry
       :defs $ {}
         'DebuggerField $ %{} 'CodeEntry
           :doc "|Values stored by the calculator's debugger panel."
           :code $ quote $ defunion DebuggerField String Number (List Number)
-          :examples $ []
           :schema $ quote UnionDef
-        'Op $ %{} 'CodeEntry (:doc |)
+        'Op $ %{} 'CodeEntry
           :code $ quote $ defenum Op
             :states (List respo.schema/CoordKey) calc-dsl.schema/StatePayload
             :hydrate-storage $ Map Tag $ Map respo.schema/CoordKey respo.schema/StateValue
@@ -594,7 +546,6 @@
             :reel/merge
             :reel/reset
             :reel/remove Number
-          :examples $ []
           :schema $ quote EnumDef
           :tests $ []
             %{} 'TestEntry (:name |states-keeps-cursor-and-payload)
@@ -613,41 +564,36 @@
                   (:hydrate-storage restored) (assert= original restored)
                   _ $ raise |unexpected-operation
               :tags $ #{} :unit
-        'StatePayload $ %{} 'CodeEntry (:doc |)
+        'StatePayload $ %{} 'CodeEntry
           :code $ quote $ defunion StatePayload String (Map Tag calc-dsl.schema/DebuggerField)
-          :examples $ []
           :schema $ quote UnionDef
-        'read-states $ %{} 'CodeEntry (:doc |)
+        'read-states $ %{} 'CodeEntry
           :code $ quote $ defn read-states (store)
             .unwrap-or (get store :states) ({})
-          :examples $ []
           :schema $ quote $ Fn
             Map Tag $ Map respo.schema/CoordKey respo.schema/StateValue
             -> $ Map respo.schema/CoordKey respo.schema/StateValue
-        'store $ %{} 'CodeEntry (:doc |)
+        'store $ %{} 'CodeEntry
           :code $ quote $ def store
             {} $ :states $ {}
               :cursor $ []
-          :examples $ []
           :schema $ quote $ Map Tag (Map respo.schema/CoordKey respo.schema/StateValue)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns calc-dsl.schema
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns calc-dsl.schema
     'calc-dsl.test $ %{} 'FileEntry
       :defs $ {}
-        'run-tests $ %{} 'CodeEntry (:doc |)
+        'run-tests $ %{} 'CodeEntry
           :code $ quote $ defn run-tests () (test-add) (test-calc) (test-compose) (test-divide) (test-let) (test-minus) (test-times) (test-triangular-funcs) (test-variables) &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi)
-        'test-add $ %{} 'CodeEntry (:doc |)
+        'test-add $ %{} 'CodeEntry
           :code $ quote $ defn test-add ()
             is $ = ([] 0) (calc-x-code |+)
             is $ = ([] 1) (calc-x-code "|+ 1")
             is $ = ([] 3) (calc-x-code "|+ 1 2")
             is $ = ([] 6) (calc-x-code "|+ 1 2 3")
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi)
-        'test-calc $ %{} 'CodeEntry (:doc |)
+        'test-calc $ %{} 'CodeEntry
           :code $ quote $ defn test-calc ()
             is $ = ([] 2) (calc-x-code "|abs 2")
             is $ = ([] 2) (calc-x-code "|abs -2")
@@ -670,50 +616,44 @@
             is $ = ([] 2) (calc-x-code "|trunc 2.1")
             is $ = ([] -2) (calc-x-code "|trunc -2.1")
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi)
-        'test-compose $ %{} 'CodeEntry (:doc |)
+        'test-compose $ %{} 'CodeEntry
           :code $ quote $ defn test-compose ()
             is $ = ([] 24) (calc-x-code "|* 3 $ + 5 3")
             is $ = ([] 77) (calc-x-code "|* (+ 3 4) (+ 5 6)")
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi)
-        'test-divide $ %{} 'CodeEntry (:doc |)
+        'test-divide $ %{} 'CodeEntry
           :code $ quote $ defn test-divide ()
             is $ = ([] 1) (calc-x-code |/)
             is $ = ([] 2) (calc-x-code "|/ 2")
             is $ = ([] 4) (calc-x-code "|/ 12 3")
             is $ = ([] 1) (calc-x-code "|/ 12 4 3")
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi)
-        'test-let $ %{} 'CodeEntry (:doc |)
+        'test-let $ %{} 'CodeEntry
           :code $ quote $ defn test-let ()
             is $ = ([] 1) (calc-x-code "|let ((a 1))\n  + a")
             is $ = ([] 21) (calc-x-code "|let\n    a 3\n    b $ + a 4\n  * a b")
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi)
-        'test-minus $ %{} 'CodeEntry (:doc |)
+        'test-minus $ %{} 'CodeEntry
           :code $ quote $ defn test-minus ()
             is $ = ([] 0) (calc-x-code |-)
             is $ = ([] 1) (calc-x-code "|- 1")
             is $ = ([] -1) (calc-x-code "|- 1 2")
             is $ = ([] -4) (calc-x-code "|- 1 2 3")
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi)
-        'test-times $ %{} 'CodeEntry (:doc |)
+        'test-times $ %{} 'CodeEntry
           :code $ quote $ defn test-times ()
             is $ = ([] 1) (calc-x-code |*)
             is $ = ([] 2) (calc-x-code "|* 2")
             is $ = ([] 6) (calc-x-code "|* 2 3")
             is $ = ([] 24) (calc-x-code "|* 2 3 4")
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi)
-        'test-triangular-funcs $ %{} 'CodeEntry (:doc |)
+        'test-triangular-funcs $ %{} 'CodeEntry
           :code $ quote $ defn test-triangular-funcs ()
             is $ =
               [] $ expect-number |expected-Math-result $ js/Math.sin 1
@@ -725,9 +665,8 @@
               [] $ expect-number |expected-Math-result $ js/Math.tan 1
               calc-x-code "|tan 1"
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi)
-        'test-variables $ %{} 'CodeEntry (:doc |)
+        'test-variables $ %{} 'CodeEntry
           :code $ quote $ defn test-variables ()
             is $ = ([] 4)
               calc-x-code "|* x x" $ Some 2
@@ -737,17 +676,15 @@
               [] $ expect-number |expected-Math-result $ js/Math.pow 4 6
               calc-x-code "|pow (+ x 1) (* x 2)" $ Some 3
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns calc-dsl.test
-          :require
-            calcit.test :refer $ is
-            calc-dsl.core :refer $ calc-x-code
-            js-ffi.contract :refer $ expect-number
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns calc-dsl.test $ :require
+          calcit.test :refer $ is
+          calc-dsl.core :refer $ calc-x-code
+          js-ffi.contract :refer $ expect-number
     'calc-dsl.updater $ %{} 'FileEntry
       :defs $ {} $ 'updater
-        %{} 'CodeEntry (:doc |)
+        %{} 'CodeEntry
           :code $ quote $ defn updater (store op op-id op-time)
             match op
               (:states cursor s)
@@ -756,7 +693,6 @@
                   decode-map-as s calc-dsl.schema/StatePayload
               (:hydrate-storage d) d
               _ store
-          :examples $ []
           :schema $ quote $ Fn
             Map Tag $ Map respo.schema/CoordKey respo.schema/StateValue
             , calc-dsl.schema/Op String Number
@@ -779,6 +715,6 @@
                   .unwrap $ get next :states
                   conj debug-cursor :data
             :tags $ #{} :unit
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns calc-dsl.updater
-          :require $ respo.cursor :refer $ update-state-map
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns calc-dsl.updater $ :require
+          respo.cursor :refer $ update-state-map
