@@ -3,11 +3,11 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |calc-dsl
   :entries $ {}
-    :cli $ {} (:init-fn 'calc-dsl.cli/main!) (:mode :js) (:reload-fn 'calc-dsl.cli/reload!) (:target :node)
+    :cli $ {} (:init-fn 'calc-dsl.cli/main!) (:reload-fn 'calc-dsl.cli/reload!) (:target :node)
       :modules $ []
       :type-slots $ {} $ :dispatch-op 'calc-dsl.schema/Op
-    :default $ {} (:init-fn 'calc-dsl.main/main!) (:mode :js) (:reload-fn 'calc-dsl.main/reload!) (:target :browser)
-      :modules $ [] |respo.calcit/ |respo-ui.calcit/ |reel.calcit/ |js-ffi/
+    :default $ {} (:init-fn 'calc-dsl.main/main!) (:reload-fn 'calc-dsl.main/reload!) (:target :browser)
+      :modules $ []
       :type-slots $ {} $ :dispatch-op 'calc-dsl.schema/Op
   :files $ {}
     'calc-dsl.cli $ %{} 'FileEntry
