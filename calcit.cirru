@@ -52,24 +52,13 @@
           :code $ quote $ defcomp comp-container (reel on-control!)
             let
                 store $ :store reel
-                states $ calc-dsl.schema/read-states store
+                states $ bind-states-value-op (calc-dsl.schema/read-states store)
+                  fn (cursor next-state)
+                    Op :states cursor $ match (try-decode-map-as next-state calc-dsl.schema/StatePayload)
+                      (:ok payload) payload
+                      (:err _) |
               div ({})
-                let
-                    branch $ >> states :debugger
-                    cursor $ state-cursor branch
-                    initial $ {} (:content |) (:x 1)
-                      :result $ []
-                    raw-state $ respo.cursor/get-state-at branch $ [] :data
-                    state $ match raw-state
-                      (:some v)
-                        match
-                          try-decode-map-as v $ Map Tag calc-dsl.schema/DebuggerField
-                          (:ok decoded) decoded
-                          (:err _)
-                            decode-map-as initial $ Map Tag calc-dsl.schema/DebuggerField
-                      (:none)
-                        decode-map-as initial $ Map Tag calc-dsl.schema/DebuggerField
-                  comp-debugger cursor state
+                comp-debugger $ >> states :debugger
                 if dev?
                   Some $ comp-typed-reel (>> states :reel) reel ({}) on-control!
                   , None
@@ -79,83 +68,106 @@
             -> respo.schema/Component
             :features :io :js-ffi :state
         'comp-debugger $ %{} 'CodeEntry
-          :code $ quote $ defcomp comp-debugger (cursor state)
-            div
-              {} $ :style $ assoc (.merge ui/global ui/fullscreen ui/row) :padding 8
-              textarea $ {}
-                :value $ get state :content
-                :placeholder |Content
-                :style $ .merge ui/textarea $ {} (:width 300) (:font-family ui/font-code)
-                :on-input $ fn (e d!)
-                  fn-type $ Fn respo.schema/RespoEvent
-                    Fn Op $ -> Unit
-                    -> Unit
-                  d! $ Op :states cursor $ assoc state :content
-                    expect-string |input.value $ :value e
-                :on-keydown $ fn (e d!)
-                  fn-type $ Fn respo.schema/RespoEvent
-                    Fn Op $ -> Unit
-                    -> Unit
-                  let
-                      keycode $ let
-                          raw $ :keycode e
-                        if (js-nullish? raw) 0 $ decode-map-as raw 'Number
-                      meta? $ let
-                          raw $ :meta? e
-                        if (js-nullish? raw) false $ decode-map-as raw 'Bool
-                    when
-                      and (= 13 keycode) meta?
-                      d! $ Op :states cursor $ assoc state :result
-                        calc-x-code
-                          decode-map-as
-                            .unwrap $ get state :content
-                            , 'String
-                          Some $ decode-map-as
-                            .unwrap $ get state :x
-                            , 'Number
-                  , &unit
-              space-x 8
+          :code $ quote $ defcomp comp-debugger (states)
+            let
+                default-state $ decode-map-as
+                  {} (:content |) (:x 1)
+                    :result $ []
+                  Map Tag calc-dsl.schema/DebuggerField
+                current $ match
+                  respo.cursor/get-state-at states $ [] :data
+                  (:some v)
+                    match
+                      try-decode-map-as v $ Map Tag calc-dsl.schema/DebuggerField
+                      (:ok decoded) decoded
+                      (:err _) default-state
+                  (:none) default-state
+                slot $ respo.hooks/make-state-slot states current default-state
+                state $ .get slot
               div
-                {} $ :style $ .merge ui/expand ui/column
-                div ({})
-                  <> $ str |x:
-                  space-x 8
-                  input $ {} (:type |number)
-                    :value $ get state :x
-                    :style $ .merge ui/input $ {} (:width 80) (:font-family ui/font-code) (:min-width 60)
-                    :on-input $ fn (e d!)
-                      fn-type $ Fn respo.schema/RespoEvent
-                        Fn Op $ -> Unit
-                        -> Unit
-                      d! $ Op :states cursor $ assoc state :x
-                        .unwrap-or
-                          parse-float $ expect-string |input.value $ :value e
-                          , 0
-                space-y 16
-                div ({})
-                  button $ {} (:style ui/button) (:inner-text |Run)
-                    :on-click $ fn (e d!)
-                      fn-type $ Fn respo.schema/RespoEvent
-                        Fn Op $ -> Unit
-                        -> Unit
-                      d! $ Op :states cursor $ assoc state :result
-                        calc-x-code
-                          decode-map-as
-                            .unwrap $ get state :content
-                            , 'String
-                          Some $ decode-map-as
-                            .unwrap $ get state :x
-                            , 'Number
-                pre $ {} $ :inner-text
-                  ->
-                    decode-map-as
-                      .unwrap $ get state :result
-                      List Number
-                    join-string &newline
-                div $ {} $ :style ui/expand
-                div ({}) (<> "|Docs: ")
-                  a $ {} (:href |http://github.com/Memkits/calc-dsl/) (:target |_blank) (:inner-text |http://github.com/Memkits/calc-dsl/)
-          :schema $ quote $ Fn (List respo.schema/CoordKey) (Map Tag calc-dsl.schema/DebuggerField) (-> respo.schema/Component) (:features :io :js-ffi)
+                {} $ :style $ assoc (.merge ui/global ui/fullscreen ui/row) :padding 8
+                textarea $ {}
+                  :value $ get state :content
+                  :placeholder |Content
+                  :style $ .merge ui/textarea $ {} (:width 300) (:font-family ui/font-code)
+                  :on-input $ fn (e d!)
+                    fn-type $ Fn respo.schema/RespoEvent
+                      Fn Op (-> Unit) (:features :io :state)
+                      -> Unit
+                      :features :io :state
+                    .set! slot
+                      assoc state :content $ expect-string |input.value $ :value e
+                      , d!
+                  :on-keydown $ fn (e d!)
+                    fn-type $ Fn respo.schema/RespoEvent
+                      Fn Op (-> Unit) (:features :io :state)
+                      -> Unit
+                      :features :io :state
+                    let
+                        keycode $ let
+                            raw $ :keycode e
+                          if (js-nullish? raw) 0 $ decode-map-as raw 'Number
+                        meta? $ let
+                            raw $ :meta? e
+                          if (js-nullish? raw) false $ decode-map-as raw 'Bool
+                      when
+                        and (= 13 keycode) meta?
+                        .set! slot
+                          assoc state :result $ calc-x-code
+                            decode-map-as
+                              .unwrap $ get state :content
+                              , 'String
+                            Some $ decode-map-as
+                              .unwrap $ get state :x
+                              , 'Number
+                          , d!
+                    , &unit
+                space-x 8
+                div
+                  {} $ :style $ .merge ui/expand ui/column
+                  div ({})
+                    <> $ str |x:
+                    space-x 8
+                    input $ {} (:type |number)
+                      :value $ get state :x
+                      :style $ .merge ui/input $ {} (:width 80) (:font-family ui/font-code) (:min-width 60)
+                      :on-input $ fn (e d!)
+                        fn-type $ Fn respo.schema/RespoEvent
+                          Fn Op (-> Unit) (:features :io :state)
+                          -> Unit
+                          :features :io :state
+                        .set! slot
+                          assoc state :x $ .unwrap-or
+                            parse-float $ expect-string |input.value $ :value e
+                            , 0
+                          , d!
+                  space-y 16
+                  div ({})
+                    button $ {} (:style ui/button) (:inner-text |Run)
+                      :on-click $ fn (e d!)
+                        fn-type $ Fn respo.schema/RespoEvent
+                          Fn Op (-> Unit) (:features :io :state)
+                          -> Unit
+                          :features :io :state
+                        .set! slot
+                          assoc state :result $ calc-x-code
+                            decode-map-as
+                              .unwrap $ get state :content
+                              , 'String
+                            Some $ decode-map-as
+                              .unwrap $ get state :x
+                              , 'Number
+                          , d!
+                  pre $ {} $ :inner-text
+                    ->
+                      decode-map-as
+                        .unwrap $ get state :result
+                        List Number
+                      join-string &newline
+                  div $ {} $ :style ui/expand
+                  div ({}) (<> "|Docs: ")
+                    a $ {} (:href |http://github.com/Memkits/calc-dsl/) (:target |_blank) (:inner-text |http://github.com/Memkits/calc-dsl/)
+          :schema $ quote $ Fn respo.schema/States (-> respo.schema/Component) (:features :io :js-ffi :state)
       :ns $ %{} 'NsEntry $ :code
         quote $ ns calc-dsl.comp.container $ :require
           hsl.core :refer $ hsl
@@ -168,6 +180,7 @@
           js-ffi.contract :refer $ expect-string
           calc-dsl.schema :refer $ Op
           respo.comp.space :refer $ space-x space-y
+          respo.hooks :refer $ bind-states-value-op use-state
     'calc-dsl.config $ %{} 'FileEntry
       :defs $ {}
         'cdn? $ %{} 'CodeEntry
@@ -550,8 +563,10 @@
           :tests $ []
             %{} 'TestEntry (:name |states-keeps-cursor-and-payload)
               :code $ quote $ let
-                  cursor $ [] :debugger 1 |leaf
-                  data $ {} (:content |hello) (:x 2)
+                  cursor $ assert-type ([] :debugger 1 |leaf) (List respo.schema/CoordKey)
+                  data $ assert-type
+                    {} (:content |hello) (:x 2)
+                    Map Tag DebuggerField
                 match (Op :states cursor data)
                   (:states actual-cursor actual-data)
                     do (assert= cursor actual-cursor) (assert= data actual-data)
@@ -701,10 +716,12 @@
             :code $ quote $ let
                 reel-cursor $ [] :reel :query
                 debug-cursor $ [] :debugger
-                debugger $ {} (:content "|+ 1 2") (:x 1)
-                  :result $ [] 3
+                debugger $ assert-type
+                  {} (:content "|+ 1 2") (:x 1)
+                    :result $ [] 3
+                  Map Tag calc-dsl.schema/DebuggerField
                 next $ -> calc-dsl.schema/store
-                  updater (:: :states reel-cursor |filter) |id 0
+                  updater (calc-dsl.schema/Op :states reel-cursor |filter) |id 0
                   updater (calc-dsl.schema/Op :states debug-cursor debugger) |id 1
               assert= (Some |filter)
                 respo.cursor/get-state-at
