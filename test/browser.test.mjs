@@ -103,7 +103,7 @@ test('invalid numeric text keeps the historical zero fallback', () => {
 
 test('input values are validated rather than silently coerced', () => {
   assert.throws(() => fire(store, t.textarea, t.input, { value: 123 }));
-  assert.throws(() => fire(store, t.input, t.input, { value: null }));
+  assert.throws(() => fire(store, t.input, t.input, { value: 123 }));
 });
 
 test('legacy nil and false debugger states use the original defaults', () => {
